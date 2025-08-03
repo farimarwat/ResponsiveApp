@@ -24,14 +24,14 @@ import com.farimarwat.adaptivetutorial.model.User
 @Composable
 fun UserHeader(
     user: User,
-    isExpanded: Boolean,
+    expansionProgress: Float
 ) {
-    if (isExpanded) {
+    if (expansionProgress > 0.5f) {
         Column(
             modifier = Modifier.padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            UserImage(user, 100.dp)
+            UserImage(user, 100.dp * expansionProgress)
             Spacer(modifier = Modifier.height(8.dp))
             Text(user.name)
             Text(user.email)
@@ -41,7 +41,7 @@ fun UserHeader(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            UserImage(user, 64.dp)
+            UserImage(user, 64.dp + (36.dp * expansionProgress)) // smooth size
             Spacer(modifier = Modifier.width(12.dp))
             Column {
                 Text(user.name)
@@ -50,6 +50,7 @@ fun UserHeader(
         }
     }
 }
+
 
 @Composable
 private fun UserImage(user: User, size: Dp) {

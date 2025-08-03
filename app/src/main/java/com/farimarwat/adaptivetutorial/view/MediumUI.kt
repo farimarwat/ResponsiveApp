@@ -26,7 +26,7 @@ fun MediumUI(products: List<Product>, user: User) {
     Column {
         UserHeader(
             user = user,
-            isExpanded = false
+            expansionProgress = 1f
         )
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),

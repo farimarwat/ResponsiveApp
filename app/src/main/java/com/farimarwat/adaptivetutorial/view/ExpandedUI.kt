@@ -42,7 +42,7 @@ fun ExpandedUI(products: List<Product>, user: User) {
         ) {
             UserHeader(
                 user = user,
-                isExpanded = true
+                expansionProgress = 1f
             )
         }
 
