@@ -1,7 +1,6 @@
 package com.farimarwat.adaptivetutorial
 
 import android.os.Bundle
-import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -12,31 +11,27 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.window.layout.DisplayFeature
-import androidx.window.layout.FoldingFeature
-import androidx.window.layout.WindowInfoTracker
-import androidx.window.layout.WindowLayoutInfo
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.ui.NavDisplay
 import com.farimarwat.adaptivetutorial.model.Product
 import com.farimarwat.adaptivetutorial.model.User
+import com.farimarwat.adaptivetutorial.navigation.Screen
 import com.farimarwat.adaptivetutorial.ui.theme.AdaptiveTutorialTheme
 import com.farimarwat.adaptivetutorial.view.CompactUI
+import com.farimarwat.adaptivetutorial.view.ProductDetails
 import com.farimarwat.adaptivetutorial.view.ExpandedUI
 import com.farimarwat.adaptivetutorial.view.MediumUI
-import org.koin.androidx.compose.navigation.koinNavViewModel
-import timber.log.Timber
 import java.util.UUID
 
 class MainActivity : ComponentActivity() {
@@ -49,7 +44,6 @@ class MainActivity : ComponentActivity() {
                 val windowSizeClass = calculateWindowSizeClass(this)
                 val viewModel by viewModels<MainActivityViewModel>()
 
-                val list by viewModel.products.collectAsStateWithLifecycle()
                 val user = User(
                     id = UUID.randomUUID().toString(),
                     name = "Farman Ullah Khan",
@@ -69,7 +63,17 @@ class MainActivity : ComponentActivity() {
                             .background(MaterialTheme.colorScheme.background)
                             .padding(innerPadding)
                     ){
-                        AdaptiveApp(list,windowSizeClass.widthSizeClass,user)
+                        val backStack = remember { mutableStateListOf<Screen>(Screen.ListScreen) }
+                        NavDisplay(
+                            backStack = backStack, onBack = { backStack.removeLastOrNull() },
+                            entryProvider = { key ->
+                                when(key){
+                                    Screen.ListScreen -> NavEntry(key){ ProductList(viewModel,windowSizeClass.widthSizeClass,user, backStack)}
+                                    is Screen.DetailScreen -> NavEntry(key){ ProductDetails(windowSizeClass.widthSizeClass,viewModel,backStack) }
+                                }
+                            }
+                        )
+
                     }
                 }
             }
@@ -78,10 +82,20 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun AdaptiveApp(list:List<Product>, windowSizeClass: WindowWidthSizeClass, user: User) {
+fun ProductList(viewModel: MainActivityViewModel, windowSizeClass: WindowWidthSizeClass, user: User, backStack: SnapshotStateList<Screen>) {
+    val list by viewModel.products.collectAsStateWithLifecycle()
     when (windowSizeClass) {
-        WindowWidthSizeClass.Compact -> CompactUI(list, user)
-        WindowWidthSizeClass.Medium -> MediumUI(list,user)
-        WindowWidthSizeClass.Expanded -> ExpandedUI(list,user)
+        WindowWidthSizeClass.Compact -> CompactUI(list, user){
+            viewModel.selectProduct(it.id)
+            backStack.add(Screen.DetailScreen)
+        }
+        WindowWidthSizeClass.Medium -> MediumUI(list,user){
+            viewModel.selectProduct(it.id)
+            backStack.add(Screen.DetailScreen)
+        }
+        WindowWidthSizeClass.Expanded -> ExpandedUI(list,user){
+            viewModel.selectProduct(it.id)
+            backStack.add(Screen.DetailScreen)
+        }
     }
 }

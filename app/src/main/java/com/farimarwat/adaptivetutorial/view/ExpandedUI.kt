@@ -27,7 +27,7 @@ import com.farimarwat.adaptivetutorial.model.User
 import java.util.UUID
 
 @Composable
-fun ExpandedUI(products: List<Product>, user: User) {
+fun ExpandedUI(products: List<Product>, user: User, onProductClick: (Product) -> Unit={}) {
 
     Row (
         modifier = Modifier.fillMaxSize()
@@ -59,7 +59,9 @@ fun ExpandedUI(products: List<Product>, user: User) {
                 ProductItem(
                     product = product,
                     modifier = Modifier.fillMaxWidth()
-                )
+                ){
+                    onProductClick(it)
+                }
             }
         }
     }

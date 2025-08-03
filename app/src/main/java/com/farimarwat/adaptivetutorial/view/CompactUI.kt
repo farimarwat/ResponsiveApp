@@ -31,7 +31,7 @@ import com.farimarwat.adaptivetutorial.model.Product
 import com.farimarwat.adaptivetutorial.model.User
 
 @Composable
-fun CompactUI(products: List<Product>, user: User) {
+fun CompactUI(products: List<Product>, user: User, onProductClick: (Product) -> Unit={}) {
     val listState = rememberLazyListState()
 
     // Detect expansion based on scroll offset
@@ -63,7 +63,9 @@ fun CompactUI(products: List<Product>, user: User) {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(products, key = { it.id }) { product ->
-                ProductItem(product = product)
+                ProductItem(product = product){
+                    onProductClick(it)
+                }
             }
         }
     }

@@ -86,6 +86,8 @@ dependencies {
     implementation(libs.integrity)
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.androidx.material3.window.size.class1)
-    implementation(libs.androidx.window) // or latest version
+    implementation(libs.androidx.window)
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
 
 }
